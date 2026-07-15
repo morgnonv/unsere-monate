@@ -155,12 +155,27 @@ main {
 @keyframes cardIn {
   to { transform: translateY(0); opacity: 1; }
 }
+.card-imgwrap {
+  position: relative;
+}
 .card-img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   display: block;
   background: var(--rosa-hell);
+}
+.card-badge {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: rgba(230, 55, 86, 0.9);
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  backdrop-filter: blur(2px);
 }
 .card-caption {
   padding: 0.9rem 1rem 1.1rem;
@@ -177,6 +192,39 @@ main {
   text-transform: uppercase;
   opacity: 0.55;
   margin-top: 0.15rem;
+}
+
+/* ---------- Spitznamen-Kärtchen ---------- */
+.nickname-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.25rem;
+  background: linear-gradient(150deg, var(--rosa) 0%, var(--rot) 100%);
+  box-shadow: var(--schatten);
+  text-align: center;
+  padding: 1rem;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.3s ease;
+  opacity: 0;
+  animation: cardIn 0.6s ease forwards;
+}
+.nickname-card:hover {
+  transform: rotate(0deg) scale(1.04);
+}
+.nickname-deko {
+  font-size: 1.8rem;
+}
+.nickname-text {
+  font-family: "Dancing Script", cursive;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  color: white;
+  line-height: 1.1;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
 }
 
 .empty-hint {
@@ -213,9 +261,9 @@ main {
   opacity: 1;
   pointer-events: auto;
 }
-.lightbox img {
-  max-width: 90vw;
-  max-height: 85vh;
+.lightbox .lb-img {
+  max-width: 88vw;
+  max-height: 82vh;
   border-radius: 1rem;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
@@ -225,6 +273,52 @@ main {
   color: white;
   font-weight: 500;
   letter-spacing: 0.05em;
+}
+
+/* Bedien-Buttons der Lightbox */
+.lb-close,
+.lb-prev,
+.lb-next {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+.lb-close:hover,
+.lb-prev:hover,
+.lb-next:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+.lb-close {
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.1rem;
+}
+.lb-prev,
+.lb-next {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3rem;
+  height: 3rem;
+  font-size: 2rem;
+  line-height: 1;
+}
+.lb-prev { left: 1rem; }
+.lb-next { right: 1rem; }
+
+@media (max-width: 600px) {
+  .lb-prev { left: 0.4rem; }
+  .lb-next { right: 0.4rem; }
+  .lb-prev, .lb-next { width: 2.6rem; height: 2.6rem; font-size: 1.6rem; }
 }
 
 .footer {

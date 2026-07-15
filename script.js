@@ -12,6 +12,17 @@ const CONFIG = {
   // Euer Jahrestag / Beginn (JAHR, MONAT, TAG)
   // 20. Juli 2024
   start: { jahr: 2024, monat: 7, tag: 20 },
+
+  // Spitznamen – werden als kleine Kärtchen zwischen die Fotos gestreut
+  spitznamen: [
+    "mein herz",
+    "schatzi",
+    "mausi",
+    "schinken",
+    "seckel",
+    "prinzessin",
+    "landjäger",
+  ],
 };
 /* ========================================================= */
 
@@ -84,6 +95,25 @@ function ladeBild(basis) {
   });
 }
 
+/* ---------- Alle Fotos eines Monats sammeln ----------
+   Reihenfolge:  2024-08.jpg , 2024-08-2.jpg , 2024-08-3.jpg , ...
+   Es wird der Reihe nach gesucht, bis kein Bild mehr da ist.       */
+async function ladeMonatsBilder(basis) {
+  const bilder = [];
+  const erstes = await ladeBild(basis);
+  if (!erstes) return bilder;
+  bilder.push(erstes);
+
+  let i = 2;
+  while (i <= 40) {
+    const weiteres = await ladeBild(`${basis}-${i}`);
+    if (!weiteres) break; // keine Lücken -> hier ist Schluss
+    bilder.push(weiteres);
+    i++;
+  }
+  return bilder;
+}
+
 /* ---------- Alle Monate vom Start bis heute durchgehen ---------- */
 async function baueGalerie() {
   const gallery = document.getElementById("gallery");
@@ -97,29 +127,53 @@ async function baueGalerie() {
     cursor.setMonth(cursor.getMonth() + 1);
   }
 
+  const spitznamen = CONFIG.spitznamen || [];
+  let spitzIndex = 0;
+
   let nummer = 0;
   for (const datum of monate) {
     const jahr = datum.getFullYear();
     const monat = datum.getMonth() + 1;
     const basis = `${jahr}-${zweistellig(monat)}`;
 
-    const src = await ladeBild(basis);
-    if (!src) continue; // für diesen Monat gibt es (noch) kein Bild
+    const bilder = await ladeMonatsBilder(basis);
+    if (bilder.length === 0) continue; // für diesen Monat gibt es (noch) kein Bild
 
     nummer++;
     const label = `${MONATSNAMEN[datum.getMonth()]} ${jahr}`;
+    const cover = bilder[0];
+
+    const badge =
+      bilder.length > 1
+        ? `<span class="card-badge">📷 ${bilder.length}</span>`
+        : "";
 
     const card = document.createElement("div");
     card.className = "card";
     card.style.animationDelay = `${nummer * 0.08}s`;
     card.innerHTML = `
-      <img class="card-img" src="${src}" alt="${label}" loading="lazy" />
+      <div class="card-imgwrap">
+        <img class="card-img" src="${cover}" alt="${label}" loading="lazy" />
+        ${badge}
+      </div>
       <div class="card-caption">
         <span class="card-month">${label}</span>
-        <span class="card-index">Monat ${nummer}</span>
+        <span class="card-index">Monat ${nummer}${
+      bilder.length > 1 ? ` · ${bilder.length} Bilder` : ""
+    }</span>
       </div>`;
-    card.addEventListener("click", () => oeffneLightbox(src, label));
+    card.addEventListener("click", () => oeffneLightbox(bilder, label, 0));
     gallery.appendChild(card);
+
+    // nach je 2 Fotos einen Spitznamen einstreuen
+    if (nummer % 2 === 0 && spitzIndex < spitznamen.length) {
+      gallery.appendChild(baueSpitznameKarte(spitznamen[spitzIndex++]));
+    }
+  }
+
+  // übrige Spitznamen hinten anhängen
+  while (spitzIndex < spitznamen.length) {
+    gallery.appendChild(baueSpitznameKarte(spitznamen[spitzIndex++]));
   }
 
   if (nummer === 0) {
@@ -127,20 +181,86 @@ async function baueGalerie() {
   }
 }
 
-/* ---------- Lightbox (Bild groß anzeigen) ---------- */
-function oeffneLightbox(src, label) {
-  let box = document.querySelector(".lightbox");
-  if (!box) {
-    box = document.createElement("div");
-    box.className = "lightbox";
-    box.innerHTML = `<img alt="" /><div class="lightbox-caption"></div>`;
-    box.addEventListener("click", () => box.classList.remove("open"));
-    document.body.appendChild(box);
-  }
-  box.querySelector("img").src = src;
-  box.querySelector(".lightbox-caption").textContent = label;
+/* ---------- Spitznamen-Kärtchen ---------- */
+function baueSpitznameKarte(name) {
+  const deko = ["💕", "🥰", "😘", "💗", "🐷", "👑", "💛"];
+  const el = document.createElement("div");
+  el.className = "nickname-card";
+  el.style.setProperty("--tilt", (Math.random() * 6 - 3).toFixed(1) + "deg");
+  el.innerHTML = `
+    <span class="nickname-deko">${deko[Math.floor(Math.random() * deko.length)]}</span>
+    <span class="nickname-text">${name}</span>`;
+  return el;
+}
+
+/* ---------- Lightbox (Bilder groß, zum Durchklicken) ---------- */
+let LB = { bilder: [], index: 0, label: "" };
+
+function baueLightbox() {
+  const box = document.createElement("div");
+  box.className = "lightbox";
+  box.innerHTML = `
+    <button class="lb-close" aria-label="Schließen">✕</button>
+    <button class="lb-prev" aria-label="Zurück">‹</button>
+    <img class="lb-img" alt="" />
+    <button class="lb-next" aria-label="Weiter">›</button>
+    <div class="lightbox-caption"></div>`;
+  document.body.appendChild(box);
+
+  box.querySelector(".lb-close").addEventListener("click", schliesseLightbox);
+  box.querySelector(".lb-prev").addEventListener("click", (e) => {
+    e.stopPropagation();
+    blaettere(-1);
+  });
+  box.querySelector(".lb-next").addEventListener("click", (e) => {
+    e.stopPropagation();
+    blaettere(1);
+  });
+  // Klick auf den dunklen Hintergrund schließt
+  box.addEventListener("click", (e) => {
+    if (e.target === box) schliesseLightbox();
+  });
+  return box;
+}
+
+function oeffneLightbox(bilder, label, index) {
+  LB = { bilder, index, label };
+  const box = document.querySelector(".lightbox") || baueLightbox();
+  zeigeLightbox();
   box.classList.add("open");
 }
+
+function zeigeLightbox() {
+  const box = document.querySelector(".lightbox");
+  if (!box) return;
+  const mehrere = LB.bilder.length > 1;
+  box.querySelector(".lb-img").src = LB.bilder[LB.index];
+  box.querySelector(".lightbox-caption").textContent = mehrere
+    ? `${LB.label} · ${LB.index + 1}/${LB.bilder.length}`
+    : LB.label;
+  box.querySelector(".lb-prev").style.display = mehrere ? "" : "none";
+  box.querySelector(".lb-next").style.display = mehrere ? "" : "none";
+}
+
+function blaettere(richtung) {
+  const n = LB.bilder.length;
+  LB.index = (LB.index + richtung + n) % n;
+  zeigeLightbox();
+}
+
+function schliesseLightbox() {
+  const box = document.querySelector(".lightbox");
+  if (box) box.classList.remove("open");
+}
+
+// Tastatur: Pfeile blättern, Escape schließt
+document.addEventListener("keydown", (e) => {
+  const box = document.querySelector(".lightbox.open");
+  if (!box) return;
+  if (e.key === "ArrowRight") blaettere(1);
+  else if (e.key === "ArrowLeft") blaettere(-1);
+  else if (e.key === "Escape") schliesseLightbox();
+});
 
 /* ---------- Deko-Herzen ---------- */
 function baueHerzen() {

@@ -1,0 +1,237 @@
+:root {
+  --rosa: #ff6b9d;
+  --rosa-hell: #ffd1e0;
+  --rot: #e63756;
+  --creme: #fff5f8;
+  --dunkel: #5a2333;
+  --schatten: 0 10px 30px rgba(230, 55, 86, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  color: var(--dunkel);
+  background: linear-gradient(160deg, var(--creme) 0%, #ffe8f0 100%);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ---------- Schwebende Herzen ---------- */
+.hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.hearts span {
+  position: absolute;
+  bottom: -40px;
+  font-size: 1.4rem;
+  opacity: 0;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-105vh) scale(1.1); opacity: 0; }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+}
+.hero-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.35em;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--rosa);
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-family: "Dancing Script", cursive;
+  font-size: clamp(3rem, 12vw, 6rem);
+  font-weight: 700;
+  color: var(--rot);
+  line-height: 1.1;
+  text-shadow: 0 4px 20px rgba(230, 55, 86, 0.2);
+}
+.hero-sub {
+  margin: 1.5rem auto 0;
+  max-width: 30rem;
+  font-weight: 300;
+  font-size: 1.1rem;
+}
+
+.counters {
+  display: flex;
+  gap: 1rem;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.counter {
+  background: white;
+  border-radius: 1.25rem;
+  padding: 1.25rem 1.75rem;
+  min-width: 6rem;
+  box-shadow: var(--schatten);
+}
+.counter-num {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--rosa);
+  line-height: 1;
+}
+.counter-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--rosa);
+  animation: bounce 2s infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+/* ---------- Galerie ---------- */
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+}
+.section-title {
+  font-family: "Dancing Script", cursive;
+  font-size: clamp(2rem, 6vw, 3rem);
+  color: var(--rot);
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: white;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: var(--schatten);
+  transform: translateY(20px);
+  opacity: 0;
+  animation: cardIn 0.6s ease forwards;
+  transition: transform 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+@keyframes cardIn {
+  to { transform: translateY(0); opacity: 1; }
+}
+.card-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  background: var(--rosa-hell);
+}
+.card-caption {
+  padding: 0.9rem 1rem 1.1rem;
+  text-align: center;
+}
+.card-month {
+  font-weight: 600;
+  color: var(--rot);
+}
+.card-index {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-top: 0.15rem;
+}
+
+.empty-hint {
+  text-align: center;
+  background: white;
+  padding: 2rem;
+  border-radius: 1.25rem;
+  box-shadow: var(--schatten);
+  max-width: 30rem;
+  margin: 0 auto;
+}
+.empty-hint code {
+  background: var(--rosa-hell);
+  padding: 0.15em 0.45em;
+  border-radius: 0.4em;
+  font-size: 0.9em;
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(90, 35, 51, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lightbox img {
+  max-width: 90vw;
+  max-height: 85vh;
+  border-radius: 1rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.lightbox-caption {
+  position: absolute;
+  bottom: 1.5rem;
+  color: white;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 2rem 1rem 3rem;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unsere Geschichte 💕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- schwebende Herzen im Hintergrund -->
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">Zum 2. Jahrestag</p>
+      <h1 class="hero-title" id="names">Ommo &amp; Lisa</h1>
+      <p class="hero-sub" id="dedication">
+        Hab dich lieb. 💕<br />
+        Unsere letzten 2 Jahre – und ab jetzt im Monatstakt …
+      </p>
+
+      <div class="counters" id="counters">
+        <div class="counter">
+          <span class="counter-num" id="years">0</span>
+          <span class="counter-label">Jahre</span>
+        </div>
+        <div class="counter">
+          <span class="counter-num" id="months">0</span>
+          <span class="counter-label">Monate</span>
+        </div>
+        <div class="counter">
+          <span class="counter-num" id="days">0</span>
+          <span class="counter-label">Tage</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">Nach unten für unsere Bilder ↓</div>
+  </header>
+
+  <main>
+    <h2 class="section-title">Unsere Monate</h2>
+    <div class="gallery" id="gallery">
+      <!-- wird automatisch aus den Bildern im Ordner /images gefüllt -->
+    </div>
+
+    <div class="empty-hint" id="emptyHint" hidden>
+      Noch keine Bilder da. Lade dein erstes Foto in den Ordner
+      <code>images</code> hoch — z.&nbsp;B. <code>2024-07.jpg</code>. 💛
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Gemacht mit ❤️ · Jeden Monat ein neues Bild</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
